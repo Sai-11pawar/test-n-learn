@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test n Learn - Final Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --accent: #ec4899;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --text-main: #1e293b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            background: #0f172a;
+            font-family: 'Poppins', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; margin: 0; user-select: none; overflow: hidden;
+        }
+
+        .phone-frame {
+            width: 390px; height: 820px;
+            background: #fff; border-radius: 45px;
+            border: 8px solid #2d3748; position: relative; overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow-y: auto; background: #f8fafc; }
+
+        .page { display: none; flex-direction: column; align-items: center; min-height: 100%; padding: 25px; box-sizing: border-box; animation: fadeIn 0.4s ease; }
+        .active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* UI COMPONENTS */
+        .btn {
+            background: var(--bg-gradient); color: white; border: none; padding: 16px;
+            border-radius: 16px; font-weight: 600; width: 100%; cursor: pointer;
+            transition: 0.2s; margin-top: 10px;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-outline { background: white; border: 2px solid #e2e8f0; color: var(--text-main); }
+        .btn-whatsapp { background: #25D366; }
+        .btn-email { background: #EA4335; }
+        
+        .subject-card {
+            width: 100%; background: white; padding: 20px; border-radius: 20px;
+            margin-bottom: 12px; display: flex; align-items: center;
+            border: 2px solid #f1f5f9; cursor: pointer; transition: 0.3s; box-sizing: border-box;
+        }
+        .subject-card:hover { border-color: var(--primary); transform: translateX(5px); }
+        .subject-icon { width: 45px; height: 45px; border-radius: 12px; margin-right: 15px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; }
+
+        .option {
+            background: white; border: 2px solid #f1f5f9; padding: 15px;
+            border-radius: 15px; margin-bottom: 10px; cursor: pointer; width: 100%; text-align: left;
+        }
+        .option.correct-review { background: #d1fae5; border-color: #10b981; }
+        .option.wrong-review { background: #fee2e2; border-color: #ef4444; }
+
+        .header { width: 100%; padding-top: 30px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+        .progress-fill { height: 100%; background: var(--bg-gradient); width: 0%; transition: 0.4s; }
+
+        input, select { width: 100%; padding: 15px; border: 2px solid #e2e8f0; border-radius: 15px; margin-bottom: 10px; box-sizing: border-box; outline: none; background: white; }
+        
+        /* SECURITY OVERLAY */
+        .blur-overlay {
+            position: absolute; inset: 0; background: rgba(15,23,42,0.95);
+            z-index: 100; display: none; align-items: center; justify-content: center;
+            text-align: center; padding: 30px; color: white;
+        }
+
+        /* BADGES */
+        .badge { padding: 4px 8px; border-radius: 5px; font-size: 10px; font-weight: bold; color: white; margin-left: 5px; }
+        .badge-pass { background: var(--success); }
+        .badge-fail { background: var(--danger); }
+
+        /* RESULT CARD */
+        .student-info-card {
+            background: white; width: 100%; padding: 20px; border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; margin-bottom: 20px;
+            border: 2px solid #e2e8f0; box-sizing: border-box;
+        }
+
+        /* ADMIN */
+        .admin-item { background: white; padding: 10px; border-radius: 10px; margin-bottom: 5px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    </style>
+</head>
+<body>
+
+<div class="phone-frame">
+    <div class="screen">
+        
+        <div id="security-overlay" class="blur-overlay">
+            <div style="font-size: 50px;">⚠️</div>
+            <h2 style="color: var(--warning);">Security Alert</h2>
+            <p>Tab switching is not allowed.</p>
+            <p>Warning <span id="warn-count">0</span>/3</p>
+            <button class="btn" onclick="closeSecurity()">Resume</button>
+        </div>
+
+        <div id="page-login" class="page active" style="justify-content: center;">
+            <div style="background: var(--bg-gradient); width: 80px; height: 80px; border-radius: 20px; color: white; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: bold; margin-bottom: 20px;">TnL</div>
+            <h1>Test n Learn</h1>
+            <p style="color: #64748b;">Ultimate Student Portal</p>
+            
+            <input type="text" id="inp-name" placeholder="Student Name">
+            <input type="number" id="inp-roll" placeholder="Roll Number">
+            
+            <button class="btn" onclick="loginAndStart()">Enter Portal 🚀</button>
+            
+            <div onclick="showPage('page-admin-auth')" style="margin-top: 50px; color: #cbd5e1; font-size: 12px; cursor: pointer;">
+                🔒 Admin Login
+            </div>
+        </div>
+
+        <div id="page-admin-auth" class="page" style="justify-content: center; background: #1e293b;">
+            <h2 style="color: white;">Admin Access</h2>
+            <input type="password" id="admin-pass" placeholder="Password (admin123)" style="text-align: center;">
+            <button class="btn" onclick="verifyAdmin()">Login</button>
+            <button class="btn btn-outline" style="background: transparent; color: #94a3b8; border: none;" onclick="showPage('page-login')">Cancel</button>
+        </div>
+
+        <div id="page-admin-dash" class="page" style="background: #f1f5f9;">
+            <div class="header">
+                <h3>Admin Panel</h3>
+                <button onclick="showPage('page-login')" style="background:none; border:none; font-size:20px;">✕</button>
+            </div>
+
+            <label style="font-size: 12px; color: #64748b; align-self: flex-start;">Select Subject to Edit:</label>
+            <select id="admin-subject-select" onchange="renderAdminList()">
+                <option value="Science">Science</option>
+                <option value="Maths">Maths</option>
+                <option value="History">History</option>
+                <option value="English">English</option>
+            </select>
+
+            <div style="background: white; padding: 15px; border-radius: 15px; width: 100%; box-sizing: border-box; margin-bottom: 20px;">
+                <h4>Add Question</h4>
+                <input type="text" id="new-q" placeholder="Question Text">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                    <input type="text" id="new-o0" placeholder="Opt 1">
+                    <input type="text" id="new-o1" placeholder="Opt 2">
+                    <input type="text" id="new-o2" placeholder="Opt 3">
+                    <input type="text" id="new-o3" placeholder="Opt 4">
+                </div>
+                <select id="new-ans">
+                    <option value="0">Correct: Opt 1</option>
+                    <option value="1">Correct: Opt 2</option>
+                    <option value="2">Correct: Opt 3</option>
+                    <option value="3">Correct: Opt 4</option>
+                </select>
+                <button class="btn" style="background: var(--success); padding: 10px;" onclick="addQuestion()">Save to Subject</button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; width:100%; margin-bottom:10px;">
+                <b>Questions (<span id="admin-q-count">0</span>)</b>
+                <span onclick="resetData()" style="color:red; font-size:12px; cursor:pointer;">Reset All</span>
+            </div>
+            <div id="admin-list" style="width: 100%; overflow-y: auto;"></div>
+        </div>
+
+        <div id="page-menu" class="page">
+            <h2 style="margin-top: 40px;">Select Subject</h2>
+            <div id="subject-list" style="width: 100%;">
+                <div class="subject-card" onclick="startQuiz('Science')">
+                    <div class="subject-icon" style="background: #0ea5e9;">🧪</div>
+                    <div><b style="display:block;">Science</b><small id="count-Science">20 Questions</small></div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('Maths')">
+                    <div class="subject-icon" style="background: #6366f1;">📐</div>
+                    <div><b style="display:block;">Maths</b><small id="count-Maths">20 Questions</small></div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('History')">
+                    <div class="subject-icon" style="background: #f59e0b;">🏰</div>
+                    <div><b style="display:block;">History</b><small id="count-History">20 Questions</small></div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('English')">
+                    <div class="subject-icon" style="background: #ec4899;">📖</div>
+                    <div><b style="display:block;">English</b><small id="count-English">20 Questions</small></div>
+                </div>
+            </div>
+            <button class="btn btn-outline" style="margin-top: auto;" onclick="showFinalResult()">View Final Result</button>
+        </div>
+
+        <div id="page-quiz" class="page" style="justify-content: flex-start;">
+            <div class="header">
+                <span id="quiz-subject-title" style="font-weight: bold; color: var(--primary);">Science</span>
+                <span id="q-counter">1/20</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            
+            <div style="background: white; padding: 20px; border-radius: 20px; width: 100%; box-sizing: border-box; margin-bottom: 20px; border: 1px solid #e2e8f0;">
+                <p id="q-text" style="font-weight: 600; margin: 0;"></p>
+            </div>
+            <div id="options-container" style="width: 100%;"></div>
+        </div>
+
+        <div id="page-sub-result" class="page" style="justify-content: center;">
+            <div style="font-size: 50px;">🏁</div>
+            <h2>Subject Complete!</h2>
+            <p id="sub-result-text"></p>
+            <button class="btn" onclick="showPage('page-menu')">Select Another Subject</button>
+            <button class="btn btn-outline" onclick="showFinalResult()">Get Final Result</button>
+        </div>
+
+        <div id="page-final" class="page">
+            <h2 style="margin-top: 20px;">Report Card</h2>
+            
+            <div class="student-info-card">
+                <h3 id="res-name" style="margin: 0; color: var(--primary); font-size: 22px;">Student Name</h3>
+                <p id="res-roll" style="margin: 5px 0 0 0; color: #64748b; font-weight: bold;">Roll No: 123</p>
+            </div>
+
+            <div id="final-summary" style="width: 100%; margin-bottom: 10px;"></div>
+            
+            <div style="background: white; padding: 15px; border-radius: 20px; width: 100%; box-sizing: border-box; border: 2px solid var(--primary); text-align: center; margin-bottom: 20px;">
+                <p style="margin:0; font-size: 14px;">Overall Percentage</p>
+                <h1 id="total-percent" style="margin: 5px 0; font-size: 36px;">0%</h1>
+                <p id="security-flag" style="color: var(--danger); font-size: 12px; display: none;">⚠️ Security Flags Detected</p>
+            </div>
+
+            <button class="btn btn-whatsapp" onclick="shareWhatsapp()">Share on WhatsApp 💬</button>
+            <button class="btn btn-email" onclick="shareEmail()">Share via Email 📧</button>
+
+            <button class="btn" style="background: var(--text-main); margin-top: 20px;" onclick="showReview()">Review Answers 🔍</button>
+            <button class="btn btn-outline" onclick="location.reload()">Exit App</button>
+        </div>
+
+        <div id="page-review" class="page" style="justify-content: flex-start;">
+            <div class="header">
+                <h2>Answer Key</h2>
+                <button onclick="showPage('page-final')" style="background:none; border:none; font-size:24px;">✕</button>
+            </div>
+            <div id="review-container" style="width: 100%; overflow-y: auto; padding-bottom: 30px;"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // --- 80 QUESTIONS DATABASE (20 per subject) ---
+    const defaultData = {
+        Science: [
+            { q: "Powerhouse of cell?", o: ["Nucleus", "Mitochondria", "Ribosome", "Wall"], a: 1 },
+            { q: "Water boils at?", o: ["90°C", "100°C", "110°C", "120°C"], a: 1 },
+            { q: "Nearest planet to Sun?", o: ["Venus", "Mercury", "Mars", "Earth"], a: 1 },
+            { q: "Gas we breathe in?", o: ["Oxygen", "CO2", "Nitrogen", "Helium"], a: 0 },
+            { q: "Hardest material?", o: ["Gold", "Iron", "Diamond", "Stone"], a: 2 },
+            { q: "Force unit?", o: ["Watt", "Joule", "Newton", "Volt"], a: 2 },
+            { q: "Symbol of Gold?", o: ["Gd", "Ag", "Au", "Fe"], a: 2 },
+            { q: "Study of plants?", o: ["Zoology", "Botany", "Physics", "Chemistry"], a: 1 },
+            { q: "Light speed?", o: ["300k km/s", "500k km/s", "100k km/s", "200k km/s"], a: 0 },
+            { q: "Red planet?", o: ["Mars", "Venus", "Saturn", "Jupiter"], a: 0 },
+            { q: "Liquid metal?", o: ["Iron", "Mercury", "Lead", "Zinc"], a: 1 },
+            { q: "Vitamin C source?", o: ["Milk", "Orange", "Bread", "Meat"], a: 1 },
+            { q: "Smallest cell?", o: ["Egg", "Nerve", "Bacteria", "Mycoplasma"], a: 3 },
+            { q: "Earth's satellite?", o: ["Sun", "Moon", "Mars", "Star"], a: 1 },
+            { q: "Control center of cell?", o: ["Wall", "Nucleus", "Fluid", "DNA"], a: 1 },
+            { q: "Acid in lemon?", o: ["Citric", "Acetic", "Lactic", "Formic"], a: 0 },
+            { q: "Earth's age?", o: ["4.5 bn yrs", "2.1 bn yrs", "10 bn yrs", "1.5 bn yrs"], a: 0 },
+            { q: "Gravity discoverer?", o: ["Newton", "Einstein", "Tesla", "Galileo"], a: 0 },
+            { q: "Most abundant gas?", o: ["Oxygen", "Nitrogen", "Argon", "CO2"], a: 1 },
+            { q: "Human bones count?", o: ["206", "208", "210", "200"], a: 0 }
+        ],
+        Maths: [
+            { q: "Value of Pi?", o: ["3.12", "3.14", "3.16", "3.18"], a: 1 },
+            { q: "Square of 15?", o: ["225", "250", "125", "200"], a: 0 },
+            { q: "Smallest prime?", o: ["0", "1", "2", "3"], a: 2 },
+            { q: "Sqrt of 169?", o: ["11", "12", "13", "14"], a: 2 },
+            { q: "Sum of triangle angles?", o: ["90", "180", "360", "270"], a: 1 },
+            { q: "Sides in Decagon?", o: ["8", "10", "12", "6"], a: 1 },
+            { q: "50% of 500?", o: ["100", "250", "200", "150"], a: 1 },
+            { q: "1000 / 25?", o: ["40", "25", "50", "100"], a: 0 },
+            { q: "Is 27 prime?", o: ["Yes", "No", "Maybe", "None"], a: 1 },
+            { q: "Area of Square (s=5)?", o: ["20", "25", "10", "15"], a: 1 },
+            { q: "Hypotenuse theorem?", o: ["Bose", "Pythagoras", "Aryabhatta", "Newton"], a: 1 },
+            { q: "Zero discovered in?", o: ["China", "India", "USA", "Egypt"], a: 1 },
+            { q: "1/4 in percentage?", o: ["10%", "25%", "50%", "75%"], a: 1 },
+            { q: "Binary uses?", o: ["0,1", "1,2", "A,B", "9,0"], a: 0 },
+            { q: "Value of 7^0?", o: ["0", "1", "7", "Inf"], a: 1 },
+            { q: "Is 2 an even number?", o: ["Yes", "No", "None", "Both"], a: 0 },
+            { q: "Octagon sides?", o: ["6", "7", "8", "9"], a: 2 },
+            { q: "2x + 4 = 10, x?", o: ["3", "4", "2", "5"], a: 0 },
+            { q: "Straight angle deg?", o: ["90", "180", "360", "0"], a: 1 },
+            { q: "Lcm of 4, 6?", o: ["10", "12", "24", "2"], a: 1 }
+        ],
+        History: [
+            { q: "First Mughal?", o: ["Akbar", "Babur", "Humayun", "Jahangir"], a: 1 },
+            { q: "WW2 started?", o: ["1914", "1939", "1945", "1918"], a: 1 },
+            { q: "Iron Man of India?", o: ["Bose", "Patel", "Gandhi", "Nehru"], a: 1 },
+            { q: "Pyramids location?", o: ["India", "Egypt", "Mexico", "China"], a: 1 },
+            { q: "French Revolution?", o: ["1789", "1889", "1689", "1989"], a: 0 },
+            { q: "Quit India year?", o: ["1920", "1930", "1942", "1947"], a: 2 },
+            { q: "D-Day year?", o: ["1944", "1945", "1942", "1940"], a: 0 },
+            { q: "Magna Carta year?", o: ["1215", "1315", "1115", "1415"], a: 0 },
+            { q: "Maurya Capital?", o: ["Delhi", "Agra", "Pataliputra", "Ujjain"], a: 2 },
+            { q: "Discoverer of India?", o: ["Columbus", "Vasco da Gama", "Magellan", "Cook"], a: 1 },
+            { q: "Cold War ended?", o: ["1989", "1991", "1985", "2000"], a: 1 },
+            { q: "Ashoka's battle?", o: ["Panipat", "Kalinga", "Plassey", "Buxar"], a: 1 },
+            { q: "Taj Mahal builder?", o: ["Akbar", "Shah Jahan", "Babur", "Humayun"], a: 1 },
+            { q: "WW1 Ended?", o: ["1914", "1918", "1920", "1939"], a: 1 },
+            { q: "Buddhism Founder?", o: ["Mahavira", "Gautama", "Ashoka", "Kanishka"], a: 1 },
+            { q: "Dandi March year?", o: ["1920", "1930", "1940", "1942"], a: 1 },
+            { q: "Harappa river?", o: ["Ganga", "Indus", "Yamuna", "Beas"], a: 1 },
+            { q: "Black Hole tragedy?", o: ["Delhi", "Calcutta", "Madras", "Bombay"], a: 1 },
+            { q: "First US President?", o: ["Lincoln", "Washington", "Adams", "Jefferson"], a: 1 },
+            { q: "Swaraj is birthright?", o: ["Tilak", "Gandhi", "Nehru", "Bose"], a: 0 }
+        ],
+        English: [
+            { q: "Antonym: Happy?", o: ["Sad", "Joy", "Fine", "Cool"], a: 0 },
+            { q: "Plural: Leaf?", o: ["Leafs", "Leaves", "Leafes", "Leef"], a: 1 },
+            { q: "Vowels count?", o: ["3", "4", "5", "6"], a: 2 },
+            { q: "Synonym: Large?", o: ["Small", "Tiny", "Big", "Thin"], a: 2 },
+            { q: "Identify Verb: He ran.", o: ["He", "Ran", "Him", "Fast"], a: 1 },
+            { q: "Identify Noun: Apple.", o: ["Apple", "Eat", "Red", "The"], a: 0 },
+            { q: "Opposite: High?", o: ["Low", "Up", "Top", "Under"], a: 0 },
+            { q: "Plural: Child?", o: ["Childs", "Children", "Childes", "Childer"], a: 1 },
+            { q: "Past of 'Buy'?", o: ["Buyed", "Bought", "Buying", "Boughts"], a: 1 },
+            { q: "Correct spell?", o: ["Receive", "Recieve", "Receve", "Reseive"], a: 0 },
+            { q: "Adjective: Red car.", o: ["Car", "Red", "The", "A"], a: 1 },
+            { q: "Silent letter: Knee?", o: ["K", "N", "E", "None"], a: 0 },
+            { q: "Compound word?", o: ["Sun", "Flower", "Sunflower", "Red"], a: 2 },
+            { q: "Person who writes?", o: ["Cook", "Writer", "Driver", "Doctor"], a: 1 },
+            { q: "I ___ a student.", o: ["Is", "Am", "Are", "Was"], a: 1 },
+            { q: "Gender: King?", o: ["Male", "Female", "Neutral", "None"], a: 0 },
+            { q: "Opposite: Cold?", o: ["Ice", "Hot", "Cool", "Water"], a: 1 },
+            { q: "He ____ to school.", o: ["Go", "Goes", "Going", "Gone"], a: 1 },
+            { q: "Synonym: Fast?", o: ["Slow", "Quick", "Calm", "Lazy"], a: 1 },
+            { q: "Article: Elephant?", o: ["A", "An", "The", "None"], a: 1 }
+        ]
+    };
+
+    // --- STATE ---
+    let allData = {};
+    let student = { name: "", roll: "", scores: {}, totalAttempted: 0 };
+    let activeSubject = "";
+    let currentQIdx = 0;
+    let subjectQuestions = [];
+    let userAnswers = []; 
+    let warnings = 0;
+    let isTesting = false;
+
+    // --- INIT ---
+    window.onload = function() {
+        const stored = localStorage.getItem('tnl_ultimate_data');
+        if (stored) allData = JSON.parse(stored);
+        else allData = defaultData;
+        
+        updateMenuCounts();
+    }
+
+    function updateMenuCounts() {
+        for (let sub in allData) {
+            const el = document.getElementById(`count-${sub}`);
+            if(el) el.innerText = `${allData[sub].length} Questions`;
+        }
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // --- LOGIN ---
+    function loginAndStart() {
+        const n = document.getElementById('inp-name').value;
+        const r = document.getElementById('inp-roll').value;
+        if(!n || !r) return alert("Fill details!");
+        student.name = n; student.roll = r;
+        showPage('page-menu');
+        
+        document.addEventListener("visibilitychange", checkSecurity);
+    }
+
+    // --- ADMIN LOGIC ---
+    function verifyAdmin() {
+        if(document.getElementById('admin-pass').value === "admin123") {
+            showPage('page-admin-dash');
+            renderAdminList();
+        } else alert("Wrong Password");
+    }
+
+    function renderAdminList() {
+        const sub = document.getElementById('admin-subject-select').value;
+        const list = document.getElementById('admin-list');
+        list.innerHTML = "";
+        document.getElementById('admin-q-count').innerText = allData[sub].length;
+
+        allData[sub].forEach((q, i) => {
+            const div = document.createElement('div');
+            div.className = 'admin-item';
+            div.innerHTML = `<span><b>Q${i+1}:</b> ${q.q.substring(0,20)}...</span> <button onclick="delQ(${i})" style="color:red;border:none;background:none;">🗑</button>`;
+            list.appendChild(div);
+        });
+    }
+
+    function addQuestion() {
+        const sub = document.getElementById('admin-subject-select').value;
+        const q = document.getElementById('new-q').value;
+        const o = [
+            document.getElementById('new-o0').value, document.getElementById('new-o1').value,
+            document.getElementById('new-o2').value, document.getElementById('new-o3').value
+        ];
+        const a = parseInt(document.getElementById('new-ans').value);
+
+        if(q && o[0]) {
+            allData[sub].push({ q, o, a });
+            saveData();
+            renderAdminList();
+            document.getElementById('new-q').value = "";
+            alert("Added to " + sub);
+        }
+    }
+
+    function delQ(i) {
+        const sub = document.getElementById('admin-subject-select').value;
+        if(confirm("Delete question?")) {
+            allData[sub].splice(i, 1);
+            saveData();
+            renderAdminList();
+        }
+    }
+
+    function resetData() {
+        if(confirm("Reset all data?")) {
+            allData = defaultData;
+            saveData();
+            renderAdminList();
+        }
+    }
+
+    function saveData() { 
+        localStorage.setItem('tnl_ultimate_data', JSON.stringify(allData)); 
+        updateMenuCounts();
+    }
+
+    // --- QUIZ LOGIC ---
+    function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+    function startQuiz(sub) {
+        activeSubject = sub;
+        currentQIdx = 0;
+        subjectQuestions = shuffle([...allData[sub]]);
+        isTesting = true;
+        showPage('page-quiz');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = subjectQuestions[currentQIdx];
+        document.getElementById('quiz-subject-title').innerText = activeSubject;
+        document.getElementById('q-counter').innerText = `${currentQIdx + 1}/${subjectQuestions.length}`;
+        document.getElementById('progress-fill').style.width = `${(currentQIdx/subjectQuestions.length)*100}%`;
+        document.getElementById('q-text').innerText = q.q;
+
+        const cont = document.getElementById('options-container');
+        cont.innerHTML = "";
+        q.o.forEach((opt, i) => {
+            const btn = document.createElement('div');
+            btn.className = 'option';
+            btn.innerText = opt;
+            btn.onclick = () => selectOption(i);
+            cont.appendChild(btn);
+        });
+    }
+
+    function selectOption(idx) {
+        const q = subjectQuestions[currentQIdx];
+        userAnswers.push({ sub: activeSubject, q: q.q, o: q.o, c: q.a, u: idx });
+        
+        if(!student.scores[activeSubject]) student.scores[activeSubject] = 0;
+        if(idx === q.a) student.scores[activeSubject]++;
+
+        currentQIdx++;
+        if(currentQIdx < subjectQuestions.length) loadQuestion();
+        else {
+            isTesting = false;
+            student.totalAttempted++;
+            document.getElementById('sub-result-text').innerText = `You scored ${student.scores[activeSubject]} in ${activeSubject}`;
+            showPage('page-sub-result');
+        }
+    }
+
+    // --- RESULTS & SHARING ---
+    function showFinalResult() {
+        showPage('page-final');
+        
+        // Display Name and Roll
+        document.getElementById('res-name').innerText = student.name;
+        document.getElementById('res-roll').innerText = "Roll No: " + student.roll;
+
+        const summ = document.getElementById('final-summary');
+        summ.innerHTML = "";
+        let totalObtained = 0;
+        let totalMax = 0;
+
+        for(let sub in student.scores) {
+            const score = student.scores[sub];
+            totalObtained += score;
+            totalMax += allData[sub].length;
+            
+            // Pass/Fail Logic (Threshold: 8)
+            const passed = score >= 8;
+            const badgeClass = passed ? 'badge-pass' : 'badge-fail';
+            const badgeText = passed ? 'PASS' : 'FAIL';
+
+            const div = document.createElement('div');
+            div.style = "background:white; padding:10px 20px; border-radius:15px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;";
+            div.innerHTML = `<span>${sub} <span class="badge ${badgeClass}">${badgeText}</span></span> <b>${score}/${allData[sub].length}</b>`;
+            summ.appendChild(div);
+        }
+
+        const percent = totalMax > 0 ? Math.round((totalObtained / totalMax) * 100) : 0;
+        document.getElementById('total-percent').innerText = `${percent}%`;
+        
+        if(warnings > 0) {
+            const flag = document.getElementById('security-flag');
+            flag.style.display = "block";
+            flag.innerText = `⚠️ Flagged: ${warnings} Tab Switches`;
+        }
+    }
+
+    function shareWhatsapp() {
+        let msg = `*Test n Learn Result* %0A`;
+        msg += `Name: ${student.name} %0A`;
+        msg += `Roll No: ${student.roll} %0A%0A`;
+
+        for(let sub in student.scores) {
+            const s = student.scores[sub];
+            const status = s >= 8 ? "PASS" : "FAIL";
+            msg += `${sub}: ${s}/20 [${status}] %0A`;
+        }
+        if(warnings > 0) msg += `%0A⚠️ Flagged for Cheating`;
+        
+        window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
+    }
+
+    function shareEmail() {
+        let body = `Name: ${student.name}%0D%0A`;
+        body += `Roll No: ${student.roll}%0D%0A%0D%0A`;
+        
+        for(let sub in student.scores) {
+            const s = student.scores[sub];
+            const status = s >= 8 ? "PASS" : "FAIL";
+            body += `${sub}: ${s}/20 [${status}]%0D%0A`;
+        }
+        window.location.href = `mailto:?subject=Test Result - ${student.name}&body=${body}`;
+    }
+
+    function showReview() {
+        showPage('page-review');
+        const cont = document.getElementById('review-container');
+        cont.innerHTML = "";
+        userAnswers.forEach((ans) => {
+            const div = document.createElement('div');
+            div.className = "admin-item"; 
+            div.style = "background:white; display:block; text-align:left; margin-bottom:10px;";
+            div.innerHTML = `<small style="color:var(--primary)">${ans.sub}</small><br><b>Q: ${ans.q}</b><br>`;
+            ans.o.forEach((opt, oi) => {
+                let color = "white";
+                if(oi === ans.c) color = "#d1fae5"; 
+                else if(oi === ans.u && ans.u !== ans.c) color = "#fee2e2"; 
+                div.innerHTML += `<div style="padding:5px; background:${color}; border-radius:5px; margin-top:2px; font-size:12px;">${opt}</div>`;
+            });
+            cont.appendChild(div);
+        });
+    }
+
+    // --- SECURITY ---
+    function checkSecurity() {
+        if(document.hidden && isTesting) {
+            warnings++;
+            document.getElementById('warn-count').innerText = warnings;
+            document.getElementById('security-overlay').style.display = 'flex';
+        }
+    }
+    function closeSecurity() {
+        document.getElementById('security-overlay').style.display = 'none';
+        if(warnings >= 3) {
+            isTesting = false;
+            alert("Disqualified for Cheating");
+            showFinalResult();
+        }
+    }
+
+</script>
+</body>
+</html>
